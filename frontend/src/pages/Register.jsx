@@ -11,7 +11,7 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (password !== confirmPassword) {
@@ -19,39 +19,38 @@ export default function Register() {
       return;
     }
 
-    // Get existing registered users
-    const existingUsers = JSON.parse(
-      localStorage.getItem("registeredUsers") || "[]"
-    );
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/users/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            fullName,
+            email,
+            phone,
+            password
+          })
+        }
+      );
 
-    // Check whether email already exists
-    const emailExists = existingUsers.some(
-      (user) => user.email === email
-    );
+      const data = await response.json();
 
-    if (emailExists) {
-      alert("This email is already registered!");
-      return;
+      if (!response.ok) {
+        alert(data.message || "Registration failed!");
+        return;
+      }
+
+      alert("Registration completed successfully!");
+
+      navigate("/login");
+
+    } catch (error) {
+      console.error("Registration Error:", error);
+      alert("Backend server connection failed! Please try again.");
     }
-
-    // Save user details without password
-    const newUser = {
-      id: Date.now(),
-      fullName,
-      email,
-      phone,
-    };
-
-    existingUsers.push(newUser);
-
-    localStorage.setItem(
-      "registeredUsers",
-      JSON.stringify(existingUsers)
-    );
-
-    alert("Registration completed successfully!");
-
-    navigate("/login");
   };
 
   return (
